@@ -1,0 +1,33 @@
+Atlantic City Casino — Python 
+
+1. INSTALAR DEPENDENCIAS
+   pip install -r requirements.txt
+
+2. INICIALIZAR BASE DE DATOS  (solo la primera vez)
+   python database/init_db.py
+
+3. POBLAR CON DATOS DE PRUEBA  (opcional)
+   
+   Contraseña de todos los clientes de prueba: Cliente123!
+
+4. ARRANCAR EL SERVIDOR
+   python main.py
+   → http://localhost:3000          (panel cliente)
+   → http://localhost:3000/empleado (panel empleado)
+   → http://localhost:3000/docs     (Swagger UI — BONUS de FastAPI)
+
+
+============================================================
+  USUARIOS DE SISTEMA (contraseña: password)
+============================================================
+  admin@atlanticcity.com      → admin
+  soporte@atlanticcity.com    → empleado
+============================================================
+
+pytest tests/test_auth.py -v
+
+pytest tests/test_registrar_cliente.py -v
+
+test_buscar_cliente.py
+
+pytest tests/test_registrar_promocion.py -v

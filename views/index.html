@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlantic City | Casino Club</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Anybody:wght@700;800&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!--
+       VIEW — Login / Registro
+       El JS (app.js) hace fetch a /api/auth/login
+       y /api/auth/registro para autenticar
+   -->
+  <div id="vistaAuth">
+    <div class="auth-bg"></div>
+    <div class="auth-card animate-fade">
+
+      <div class="text-center mb-4">
+        <span class="brand"><i class="fa-solid fa-spade me-2"></i>ATLANTIC CITY</span>
+        <div class="brand-sub mt-1">CASINO CLUB</div>
+        <div class="brand-sub mt-1" style="opacity:.7; font-size:.75rem;" id="subtotalJuegos">
+          Cargando juegos...
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="setAuthTab('login', event)">Ingresar</button>
+        <button class="auth-tab" onclick="setAuthTab('registro', event)">Registrarse</button>
+      </div>
+
+      <div id="alertBox" class="alert"></div>
+
+      <!-- LOGIN -->
+      <form id="formLogin" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <i class="fa-solid fa-envelope input-icon"></i>
+          <input type="email" class="form-control" id="loginCorreo" placeholder="correo@ejemplo.com" required>
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-lock input-icon"></i>
+          <input type="password" class="form-control" id="loginPass" placeholder="Contraseña" required>
+        </div>
+        <button type="submit" class="btn-primary w-100">INGRESAR</button>
+      </form>
+
+      <!-- REGISTRO -->
+      <form id="formRegistro" onsubmit="handleRegistro(event)" style="display:none;">
+        <div class="row g-2">
+          <div class="col-6 input-group mb-0">
+            <input type="text" class="form-control" id="regNombre" placeholder="Nombre" required>
+          </div>
+          <div class="col-6 input-group mb-0">
+            <input type="text" class="form-control" id="regApellido" placeholder="Apellido" required>
+          </div>
+        </div>
+        <div class="input-group mt-2">
+          <i class="fa-solid fa-envelope input-icon"></i>
+          <input type="email" class="form-control" id="regCorreo" placeholder="Correo electrónico" required>
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-lock input-icon"></i>
+          <input type="password" class="form-control" id="regPass" placeholder="Contraseña (mín. 6 caracteres)" required
+            minlength="6">
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-phone input-icon"></i>
+          <input type="tel" class="form-control" id="regTelefono" placeholder="Teléfono">
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-location-dot input-icon"></i>
+          <input type="text" class="form-control" id="regDireccion" placeholder="Dirección">
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-cake-candles input-icon"></i>
+          <input type="date" class="form-control" id="regNacimiento" required>
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-id-card input-icon"></i>
+          <input type="text" class="form-control" id="regDni" placeholder="DNI / Documento" required>
+        </div>
+        <button type="submit" class="btn-primary w-100 mt-2">CREAR CUENTA</button>
+      </form>
+
+      <div class="divider">o</div>
+      <p class="text-center link-muted mb-0" style="font-size:.78rem;">
+        Al registrarte aceptas los <a href="#" class="link-purple">términos y condiciones</a>.
+      </p>
+      <p class="text-center mt-3 mb-0" style="font-size:.78rem;">
+        <a href="/empleado" class="link-purple">
+          <i class="fa-solid fa-user-shield me-1"></i>Portal de empleados
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <!--
+       VIEW — Panel principal del cliente
+       El JS carga y actualiza todos los datos
+       vía fetch a /api/...   -->
+
+  <div id="vistaPrincipal" style="display:none;">
+    <div class="app-shell">
+
+      <!-- SIDEBAR -->
+      <div class="sidebar" id="sidebar">
+        <div class="avatar-ring">
+          <div class="avatar-inner"><i class="fa-solid fa-user-tie"></i></div>
+        </div>
+        <div class="user-name" id="nombreCliente">Cliente</div>
+        <div class="user-tier"><span id="tierCliente">Bronze</span></div>
+        <nav>
+          <button class="side-link active" onclick="navigateTo('panelJuegos')">
+            <i class="fa-solid fa-dice"></i>Jugar
+          </button>
+          <button class="side-link" onclick="navigateTo('panelPromociones')">
+            <i class="fa-solid fa-gift"></i>Mis Promociones
+          </button>
+          <button class="side-link" onclick="navigateTo('panelMovimientos')">
+            <i class="fa-solid fa-clock-rotate-left"></i>Actividad
+          </button>
+          <button class="side-link" onclick="navigateTo('panelReclamos')">
+            <i class="fa-solid fa-headset"></i>Atención al Cliente
+          </button>
+          <button class="side-link" onclick="navigateTo('panelComunicaciones')">
+            <i class="fa-solid fa-envelope"></i>Comunicaciones
+          </button>
+          <button class="side-link" onclick="navigateTo('panelPerfil')">
+            <i class="fa-solid fa-user-pen"></i>Mi Perfil
+          </button>
+        </nav>
+        <button class="btn-upgrade" onclick="openModal('modalRecarga')">RECARGAR SALDO</button>
+      </div>
+
+      <div class="main-col">
+        <!-- TOPBAR -->
+        <div class="topbar">
+          <div class="d-flex align-items-center gap-4">
+            <span class="brand d-lg-none" style="font-size:1.2rem;">
+              <i class="fa-solid fa-spade me-1"></i>AC
+            </span>
+            <ul class="nav top-nav d-none d-lg-flex">
+              <li><button class="nav-link active" onclick="navigateTo('panelJuegos')">Juegos</button></li>
+              <li><button class="nav-link" onclick="navigateTo('panelPromociones')">Promociones</button></li>
+              <li><button class="nav-link" onclick="navigateTo('panelMovimientos')">Movimientos</button></li>
+              <li><button class="nav-link" onclick="navigateTo('panelReclamos')">Atención al Cliente</button></li>
+              <li><button class="nav-link" onclick="navigateTo('panelComunicaciones')">Comunicaciones</button></li>
+            </ul>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="icon-btn" onclick="openModal('modalRecarga')"><i class="fa-solid fa-plus"></i></div>
+            <div class="icon-btn" onclick="openModal('modalRetiro')"><i class="fa-solid fa-minus"></i></div>
+            <span class="balance-pill" id="saldoActual">
+              <i class="fa-solid fa-coins" style="color:var(--gold)"></i> S/ 0.00
+            </span>
+            <div class="icon-btn" onclick="logout()">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="main-content">
+
+          <!-- PANEL JUEGOS -->
+          <div class="panel-view active" id="panelJuegos">
+            <div class="greeting-row">
+              <div>
+                <h1>Hola, <span id="nombreSaludo">Jugador</span> 👋</h1>
+                <div class="greeting-sub">¿Listo para tu próxima gran jugada?</div>
+              </div>
+              <div class="session-pill">
+                <i class="fa-regular fa-clock"></i>
+                <span id="sesionTimer">Sesión: 0h 00m</span>
+              </div>
+            </div>
+
+            <div class="top-cards">
+              <!-- Billetera -->
+              <div class="panel-card">
+                <div class="eyebrow">Mi billetera <i class="fa-regular fa-eye"></i></div>
+                <div class="wallet-amount" id="saldoDisponible">S/ 0.00</div>
+                <div class="wallet-delta" id="walletDelta">
+                  <i class="fa-solid fa-arrow-up me-1"></i>+0.0% vs saldo inicial
+                </div>
+                <div class="wallet-actions mt-3">
+                  <button class="btn-withdraw" onclick="openModal('modalRetiro')">RETIRAR</button>
+                  <button class="btn-deposit" onclick="openModal('modalRecarga')">RECARGAR</button>
+                </div>
+              </div>
+              <!-- Fidelidad -->
+              <div class="panel-card">
+                <div class="eyebrow">
+                  Fidelidad <span class="badge-vip" id="badgeTier">BRONZE</span>
+                </div>
+                <div class="fidelity-tier" id="fidelityTier">Bronze</div>
+                <div class="xp-track">
+                  <div class="xp-fill" id="xpFill" style="width:0%"></div>
+                </div>
+                <div class="xp-label" id="xpLabel">0 / 1,000 XP</div>
+              </div>
+              <!-- Favorito -->
+              <div class="favorito-card" onclick="abrirApuesta(1,'Boardwalk Nights: Slots',5,'slots')">
+                <span class="favorito-tag">FAVORITO</span>
+                <div class="favorito-info">
+                  <div class="name">Boardwalk Nights: Slots</div>
+                  <div class="rate">Win rate 96.5%</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="promo-banner">
+              <i class="fa-solid fa-circle-info me-2" style="color:var(--cyan)"></i>
+              Selecciona una promoción antes de apostar. El sistema la validará automáticamente.
+            </div>
+
+            <div class="content-row">
+              <!-- Catálogo de juegos — pintado por app.js vía fetch /api/juegos -->
+              <div>
+                <div class="section-head">
+                  <h2>Catálogo de juegos</h2>
+                  <span class="see-all">Ver todo <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+                <div class="game-grid" id="gameGrid">
+                  <p class="link-muted">Cargando juegos...</p>
+                </div>
+              </div>
+              <!-- Promociones activas — pintadas por app.js vía fetch /api/promociones -->
+              <div>
+                <div class="section-head">
+                  <h2>Promociones activas</h2>
+                  <span class="see-all" onclick="navigateTo('panelPromociones')">Ver todas</span>
+                </div>
+                <div id="listaPromos">
+                  <p class="link-muted">Cargando...</p>
+                </div>
+                <div class="invite-card mt-3">
+                  <div>
+                    <div class="tit">Invita amigos</div>
+                    <div class="desc">Obtén S/ 50 por cada referido</div>
+                  </div>
+                  <div class="icon-btn"><i class="fa-solid fa-user-plus"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats — pintadas por app.js vía fetch /api/clientes/estadisticas -->
+            <div class="stats-row">
+              <div class="stat-card stat-green">
+                <div class="label">Ganado hoy</div>
+                <div class="value" id="statGanado">S/ 0.00</div>
+                <div class="sub" id="statGanadoSub">Sin premios todavía</div>
+              </div>
+              <div class="stat-card">
+                <div class="label">Apuestas totales</div>
+                <div class="value" id="statApuestas">0</div>
+                <div class="sub" id="statApuestasSub">En 0 título(s)</div>
+              </div>
+              <div class="stat-card stat-gold">
+                <div class="label">Mejor racha</div>
+                <div class="value" id="statRacha">X0</div>
+                <div class="sub" id="statRachaSub">Aún sin premios</div>
+              </div>
+            </div>
+          </div>
+          <!-- /panelJuegos -->
+
+          <!-- PANEL PROMOCIONES -->
+          <div class="panel-view" id="panelPromociones">
+            <h2 class="mb-4" style="font-weight:800;font-size:1.5rem;">Mis promociones</h2>
+            <div id="listaPromocionesFull">
+              <p class="link-muted">Cargando...</p>
+            </div>
+
+            <h2 class="mb-4 mt-5" style="font-weight:800;font-size:1.5rem;">Sugeridas para ti</h2>
+            <div id="listaSugerencias">
+              <p class="link-muted">Cargando...</p>
+            </div>
+          </div>
+
+          <!-- PANEL MOVIMIENTOS -->
+          <div class="panel-view" id="panelMovimientos">
+            <h2 class="mb-4" style="font-weight:800;font-size:1.5rem;">Historial de movimientos</h2>
+            <div class="stats-row mb-4" id="resumenMovimientos">
+              <p class="link-muted">Cargando resumen...</p>
+            </div>
+            <div class="table-responsive table-dark-custom">
+              <table class="table table-borderless mb-0">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Detalle</th>
+                    <th class="text-end">Monto</th>
+                    <th class="text-end">Saldo</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaMovimientos">
+                  <tr>
+                    <td colspan="5" class="text-center link-muted py-4">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2 class="mb-4 mt-5" style="font-weight:800;font-size:1.5rem;">Historial de apuestas</h2>
+            <div class="table-responsive table-dark-custom">
+              <table class="table table-borderless mb-0">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Juego</th>
+                    <th>Monto</th>
+                    <th>Resultado</th>
+                    <th class="text-end">Premio</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaHistorialApuestas">
+                  <tr>
+                    <td colspan="5" class="text-center link-muted py-4">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PANEL RECLAMOS -->
+          <div class="panel-view" id="panelReclamos">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h2 style="font-weight:800;font-size:1.5rem;" class="mb-0">Atención al Cliente (Mis reclamos)</h2>
+              <button class="btn-deposit" onclick="openModal('modalReclamo')">
+                <i class="fa-solid fa-plus me-1"></i>Nuevo reclamo
+              </button>
+            </div>
+            <div id="listaReclamos">
+              <p class="link-muted">Cargando...</p>
+            </div>
+          </div>
+
+          <!-- Historial de visitas / sesiones -->
+          <div class="panel-card mt-4">
+            <div class="eyebrow mb-3">Mis visitas recientes</div>
+            <div class="table-responsive table-dark-custom">
+              <table class="table table-borderless mb-0">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Dispositivo</th>
+                    <th>Navegador</th>
+                    <th>Sistema</th>
+                    <th>Última página</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaVisitas">
+                  <tr>
+                    <td colspan="5" class="text-center link-muted py-4">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL COMUNICACIONES -->
+        <div class="panel-view" id="panelComunicaciones">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 style="font-weight:800;font-size:1.5rem;" class="mb-0">Mis comunicaciones</h2>
+          </div>
+          <div id="listaComunicaciones">
+            <p class="link-muted">Cargando...</p>
+          </div>
+        </div>
+
+        <!-- PANEL PERFIL -->
+        <div class="panel-view" id="panelPerfil">
+          <h2 class="mb-4" style="font-weight:800;font-size:1.5rem;">
+            <i class="fa-solid fa-user-pen me-2" style="color:var(--purple-light)"></i>Mi Perfil
+          </h2>
+
+          <div class="panel-card mb-4">
+            <div class="eyebrow mb-3">Datos personales</div>
+
+            <div id="perfilAlerta" class="alert" style="display:none;"></div>
+
+            <div class="row g-3">
+              <!-- Nombre (solo lectura) -->
+              <div class="col-md-6">
+                <label class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="perfilNombre" disabled
+                  style="opacity:.5;cursor:not-allowed;" placeholder="—">
+              </div>
+              <!-- Apellido (solo lectura) -->
+              <div class="col-md-6">
+                <label class="form-label">Apellido</label>
+                <input type="text" class="form-control" id="perfilApellido" disabled
+                  style="opacity:.5;cursor:not-allowed;" placeholder="—">
+              </div>
+              <!-- Correo (editable con confirmación de contraseña) -->
+              <div class="col-md-6">
+                <label class="form-label">Correo electrónico</label>
+                <div class="input-group">
+                  <i class="fa-solid fa-envelope input-icon"></i>
+                  <input type="email" class="form-control" id="perfilCorreo" placeholder="—">
+                </div>
+              </div>
+              <!-- DNI (solo lectura) -->
+              <div class="col-md-6">
+                <label class="form-label">DNI / Documento</label>
+                <input type="text" class="form-control" id="perfilDni" disabled style="opacity:.5;cursor:not-allowed;"
+                  placeholder="—">
+              </div>
+
+              <div class="col-12">
+                <hr style="border-color:var(--border-soft);margin:8px 0;">
+                <div class="eyebrow mb-3" style="margin-top:8px;">Campos editables</div>
+              </div>
+
+              <!-- Teléfono (editable) -->
+              <div class="col-md-6">
+                <label class="form-label">Teléfono</label>
+                <div class="input-group">
+                  <i class="fa-solid fa-phone input-icon"></i>
+                  <input type="tel" class="form-control" id="perfilTelefono" placeholder="Ej: +34 600 000 000">
+                </div>
+              </div>
+              <!-- Dirección (editable) -->
+              <div class="col-md-6">
+                <label class="form-label">Dirección</label>
+                <div class="input-group">
+                  <i class="fa-solid fa-location-dot input-icon"></i>
+                  <input type="text" class="form-control" id="perfilDireccion" placeholder="Tu dirección">
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+              <button class="btn-primary" style="max-width:200px;" onclick="guardarPerfil()">
+                <i class="fa-solid fa-floppy-disk me-2"></i>Guardar cambios
+              </button>
+              <button class="btn-secondary" style="max-width:200px;" onclick="cargarPerfil()">
+                <i class="fa-solid fa-rotate-left me-2"></i>Cancelar
+              </button>
+            </div>
+          </div>
+
+          <!-- Cambiar correo — sección separada con confirmación de contraseña -->
+          <div class="panel-card mb-4">
+            <div class="eyebrow mb-3">Cambiar correo electrónico</div>
+            <p class="link-muted mb-3" style="font-size:.82rem;">
+              Por seguridad, necesitás confirmar tu contraseña actual para cambiar el correo.
+            </p>
+
+            <div id="correoAlerta" class="alert" style="display:none;"></div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Nuevo correo</label>
+                <div class="input-group">
+                  <i class="fa-solid fa-envelope input-icon"></i>
+                  <input type="email" class="form-control" id="correoNuevo" placeholder="nuevo@correo.com">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Confirmar nuevo correo</label>
+                <div class="input-group">
+                  <i class="fa-solid fa-envelope input-icon"></i>
+                  <input type="email" class="form-control" id="correoNuevoConfirm" placeholder="nuevo@correo.com">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Contraseña actual</label>
+                <div class="input-group">
+                  <i class="fa-solid fa-lock input-icon"></i>
+                  <input type="password" class="form-control" id="correoContrasena" placeholder="Tu contraseña actual">
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+              <button class="btn-primary" style="max-width:220px;" onclick="cambiarCorreo()">
+                <i class="fa-solid fa-envelope me-2"></i>Cambiar correo
+              </button>
+            </div>
+          </div>
+
+          <!-- Datos de cuenta (solo lectura) -->
+          <div class="panel-card">
+            <div class="eyebrow mb-3">Datos de cuenta</div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="stat-card" style="padding:16px;">
+                  <div class="label">Nivel / Tier</div>
+                  <div class="value" id="perfilTier" style="font-size:1.2rem;">—</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="stat-card" style="padding:16px;">
+                  <div class="label">Saldo actual</div>
+                  <div class="value stat-green" id="perfilSaldo" style="font-size:1.2rem;">—</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="stat-card" style="padding:16px;">
+                  <div class="label">Miembro desde</div>
+                  <div class="value" id="perfilFechaRegistro" style="font-size:1rem;">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zona de peligro — eliminar cuenta -->
+          <div class="panel-card mt-4" style="border-color:rgba(220,53,69,.35);">
+            <div class="eyebrow mb-2" style="color:#dc3545;">Zona de peligro</div>
+            <p class="link-muted mb-3" style="font-size:.82rem;">
+              Al eliminar tu cuenta, tu acceso se desactivará y no podrás volver a iniciar sesión.
+              Tu historial de apuestas, pagos y reclamos se conserva por motivos de auditoría.
+              Esta acción no se puede deshacer desde tu perfil.
+            </p>
+            <button class="btn-secondary" style="max-width:220px;border-color:#dc3545;color:#dc3545;"
+              onclick="abrirModalEliminarCuenta()">
+              <i class="fa-solid fa-user-xmark me-2"></i>Eliminar mi cuenta
+            </button>
+          </div>
+        </div>
+        <!-- /panelPerfil -->
+
+      </div><!-- /main-content -->
+    </div><!-- /main-col -->
+  </div><!-- /app-shell -->
+  </div><!-- /vistaPrincipal -->
+
+  <button class="sidebar-toggle" onclick="toggleSidebar()">
+    <i class="fa-solid fa-bars"></i>
+  </button>
+
+  <!-- MODAL DETALLE JUEGO -->
+  <div class="modal fade" id="modalDetalleJuego" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="tituloDetalleJuego">Detalle del juego</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="bodyDetalleJuego">
+          <div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-primary w-100" id="btnApostarDesdeDetalle" onclick="apostarDesdeDetalle()">
+            Apostar ahora
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL APOSTAR -->
+  <div class="modal fade" id="modalApuesta" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="tituloJuegoApuesta">Apostar</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="gameVisual" class="mb-3 text-center"></div>
+          <label class="form-label">Monto (S/.)</label>
+          <input type="number" class="form-control mb-3" id="montoApuesta" min="1" step="0.01">
+          <div class="mt-3">
+            <label class="form-label">Promoción a aplicar (opcional)</label>
+            <select class="form-select" id="selectPromoApuesta">
+              <option value="">-- Sin promoción --</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-primary w-100" id="btnConfirmarApuesta" onclick="confirmarApuesta()">
+            <span id="btnApuestaText">Confirmar apuesta</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RECARGA -->
+  <div class="modal fade" id="modalRecarga" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Recargar saldo</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Monto (S/.)</label>
+          <input type="number" class="form-control" id="montoRecarga" min="5" step="0.01" placeholder="Ej: 100.00">
+          <label class="form-label mt-3">Método</label>
+          <select class="form-select" id="metodoRecarga">
+            <option value="tarjeta">Tarjeta de crédito/débito</option>
+            <option value="transferencia">Transferencia bancaria</option>
+            <option value="yape">Yape</option>
+            <option value="plin">Plin</option>
+            <option value="paypal">PayPal</option>
+          </select>
+          <div class="mt-3">
+            <label class="form-label">Promoción a aplicar (opcional)</label>
+            <select class="form-select" id="selectPromoRecarga">
+              <option value="">-- Sin promoción --</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-primary w-100" onclick="confirmarRecarga()">Confirmar recarga</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ELIMINAR CUENTA -->
+  <div class="modal fade" id="modalEliminarCuenta" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" style="color:#dc3545;">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>Eliminar cuenta
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="link-muted" style="font-size:.85rem;">
+            Esta acción desactivará tu cuenta de forma permanente. Confirmá tu contraseña
+            actual para continuar.
+          </p>
+          <div id="eliminarCuentaAlerta" class="alert" style="display:none;"></div>
+          <label class="form-label">Contraseña actual</label>
+          <div class="input-group">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" class="form-control" id="eliminarCuentaContrasena"
+              placeholder="Tu contraseña actual">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn-primary" id="btnConfirmarEliminarCuenta"
+            style="background:#dc3545;border-color:#dc3545;" onclick="confirmarEliminarCuenta()">
+            <i class="fa-solid fa-user-xmark me-2"></i>Sí, eliminar mi cuenta
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RETIRO -->
+  <div class="modal fade" id="modalRetiro" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Retirar saldo</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Monto (S/.)</label>
+          <input type="number" class="form-control" id="montoRetiro" min="50" step="0.01" placeholder="Mínimo S/ 50">
+          <label class="form-label mt-3">Método</label>
+          <select class="form-select" id="metodoRetiro">
+            <option value="transferencia">Transferencia bancaria</option>
+            <option value="paypal">PayPal</option>
+          </select>
+          <p class="link-muted mt-2 mb-0" style="font-size:.75rem;">
+            El retiro quedará pendiente y será procesado en 24-48h.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary w-100" onclick="confirmarRetiro()">Solicitar retiro</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RECLAMO -->
+  <div class="modal fade" id="modalReclamo" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Nuevo reclamo</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Motivo</label>
+          <select class="form-select mb-3" id="motivoReclamo">
+            <option>Problema con pago/retiro</option>
+            <option>Apuesta no registrada correctamente</option>
+            <option>Promocion no aplicada</option>
+            <option>Error en premio</option>
+            <option>Otro</option>
+          </select>
+          <label class="form-label">Descripción detallada</label>
+          <textarea class="form-control" id="descReclamo" rows="4" placeholder="Describe qué sucedió..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-primary w-100" onclick="enviarReclamo()">Enviar reclamo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-premio" id="toastPremio">
+    <div class="d-flex align-items-center gap-3">
+      <i class="fa-solid fa-trophy icon" id="toastIcon" style="color:var(--gold);"></i>
+      <div>
+        <div style="font-weight:700;font-size:.95rem;" id="toastTitulo">¡Ganaste!</div>
+        <div style="font-size:.8rem;color:var(--text-dim);" id="toastDetalle"></div>
+      </div>
+    </div>
+    <div class="text-end mt-3">
+      <button type="button" class="btn-primary" style="padding:6px 20px;font-size:.85rem;"
+        onclick="cerrarToast()">Aceptar</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+
+</html>

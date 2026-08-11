@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlantic City | Portal Empleado</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Anybody:wght@700;800&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+  <style>
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      transition: all .3s;
+    }
+
+    .kpi-card:hover {
+      border-color: rgba(189, 0, 255, .2);
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--purple-light);
+      font-family: 'Anybody', sans-serif;
+    }
+
+    .kpi-label {
+      font-size: .75rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+
+    .kpi-gold .kpi-value {
+      color: var(--gold);
+    }
+
+    .kpi-green .kpi-value {
+      color: var(--green);
+    }
+
+    .kpi-red .kpi-value {
+      color: var(--red);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- VIEW — Login empleado -->
+  <div id="vistaAuth" style="display:flex;">
+    <div class="auth-bg"></div>
+    <div class="auth-card animate-fade">
+      <div class="text-center mb-4">
+        <span class="brand"><i class="fa-solid fa-spade me-2"></i>ATLANTIC CITY</span>
+        <div class="brand-sub mt-1">PORTAL EMPLEADOS</div>
+        <div class="brand-sub mt-2" style="opacity:.6;font-size:.72rem;" id="subtotalClientes">Cargando...</div>
+      </div>
+      <div id="alertBox" class="alert"></div>
+      <form onsubmit="loginEmpleado(event)">
+        <div class="input-group">
+          <i class="fa-solid fa-envelope input-icon"></i>
+          <input type="email" class="form-control" id="correo" placeholder="correo@atlanticcity.com" required>
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-lock input-icon"></i>
+          <input type="password" class="form-control" id="pass" placeholder="Contraseña" required>
+        </div>
+        <button type="submit" class="btn-primary w-100">INGRESAR</button>
+      </form>
+      <p class="text-center mt-3 mb-0" style="font-size:.78rem;">
+        <a href="/" class="link-purple"><i class="fa-solid fa-user me-1"></i>Portal de clientes</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- VIEW — Panel empleado (oculto hasta autenticarse) -->
+  <div id="vistaEmpleado" style="display:none;">
+    <div class="app-shell">
+      <!-- SIDEBAR -->
+      <div class="sidebar" id="sidebar" style="width:260px;">
+        <div class="text-center mb-4">
+          <div class="avatar-ring mx-auto">
+            <div class="avatar-inner"><i class="fa-solid fa-user-shield"></i></div>
+          </div>
+          <div class="user-name" id="empNombre">Empleado</div>
+          <div class="user-tier" id="empCargo">STAFF</div>
+          <div class="brand-sub mt-1" style="opacity:.6;font-size:.65rem;" id="empTotalClientes"></div>
+        </div>
+        <nav>
+          <button class="side-link" onclick="showTab('tabReclamos')"><i
+              class="fa-solid fa-headset"></i>Atención al Cliente (Reclamos)</button>
+          <button class="side-link" onclick="showTab('tabPagos')"><i
+              class="fa-solid fa-money-bill-transfer"></i>Pagos</button>
+          <button class="side-link" onclick="showTab('tabClientes')"><i class="fa-solid fa-users"></i>Clientes</button>
+          <button class="side-link" onclick="showTab('tabPromociones')"><i
+              class="fa-solid fa-gift"></i>Promociones</button>
+          <button class="side-link" onclick="showTab('tabJuegos')"><i class="fa-solid fa-dice"></i>Juegos</button>
+          <button class="side-link" onclick="showTab('tabEmpleados')"><i
+              class="fa-solid fa-user-gear"></i>Empleados</button>
+          <button class="side-link" onclick="showTab('tabComunicaciones')"><i
+              class="fa-solid fa-envelope"></i>Comunicaciones</button>
+          <button class="side-link" onclick="showTab('tabTorneos')"><i
+              class="fa-solid fa-trophy"></i>Torneos</button>
+        </nav>
+        <button class="btn-upgrade" onclick="logout()">CERRAR SESIÓN</button>
+      </div>
+
+      <div class="main-col" style="margin-left:260px;">
+        <!-- TOPBAR -->
+        <div class="topbar">
+          <div class="d-flex align-items-center gap-4">
+            <span class="brand" style="font-size:1.3rem;"><i class="fa-solid fa-spade me-1"></i>ATLANTIC CITY STAFF</span>
+            <ul class="nav top-nav d-none d-lg-flex" id="navReportes">
+              <li><button class="nav-link active" onclick="showTab('tabDashboard')"><i class="fa-solid fa-chart-line me-1"></i>Dashboard</button></li>
+              <li><button class="nav-link" onclick="showTab('tabVisitas')"><i class="fa-solid fa-eye me-1"></i>Visitas</button></li>
+              <li><button class="nav-link" onclick="showTab('tabInteracciones')"><i class="fa-solid fa-comments me-1"></i>Interacciones</button></li>
+              <li><button class="nav-link" onclick="showTab('tabSegmentacion')"><i class="fa-solid fa-layer-group me-1"></i>Segmentación</button></li>
+              <li><button class="nav-link" onclick="showTab('tabEfectividad')"><i class="fa-solid fa-chart-pie me-1"></i>Efectividad</button></li>
+            </ul>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="balance-pill" id="empFecha"></span>
+            <div class="icon-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i></div>
+          </div>
+        </div>
+
+
+        <div class="main-content">
+
+          <!-- TAB DASHBOARD — KPIs cargados por JS vía fetch /api/empleados/dashboard -->
+          <div id="tabDashboard" class="panel-view active">
+            <h2 class="mb-4" style="font-weight:800;">Dashboard</h2>
+            <div class="row g-4 mb-4">
+              <div class="col-md-3">
+                <div class="kpi-card">
+                  <div class="kpi-value" id="kpiClientes">0</div>
+                  <div class="kpi-label">Clientes totales</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="kpi-card kpi-green">
+                  <div class="kpi-value" id="kpiApuestas">0</div>
+                  <div class="kpi-label">Apuestas hoy</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="kpi-card kpi-gold">
+                  <div class="kpi-value" id="kpiReclamos">0</div>
+                  <div class="kpi-label">Reclamos pend.</div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="kpi-card kpi-red">
+                  <div class="kpi-value" id="kpiRetiros">0</div>
+                  <div class="kpi-label">Retiros pend.</div>
+                </div>
+              </div>
+            </div>
+            <div class="row g-4">
+              <div class="col-md-6">
+                <div class="panel-card">
+                  <div class="section-head">
+                    <h2>Volumen hoy</h2>
+                  </div>
+                  <div class="wallet-amount" id="kpiVolumen" style="font-size:1.8rem;">S/ 0.00</div>
+                  <div class="wallet-delta">Total apostado en el día</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="panel-card">
+                  <div class="section-head">
+                    <h2>Visitas hoy</h2>
+                  </div>
+                  <div class="wallet-amount" id="kpiVisitas" style="font-size:1.8rem;">0</div>
+                  <div class="wallet-delta">Usuarios únicos conectados</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB RECLAMOS -->
+          <div id="tabReclamos" class="panel-view">
+            <h2 class="mb-4" style="font-weight:800;">Atención al Cliente (Reclamos)</h2>
+            <div id="empListaReclamos">
+              <p class="link-muted">Cargando...</p>
+            </div>
+          </div>
+
+          <!-- TAB PAGOS -->
+          <div id="tabPagos" class="panel-view">
+            <h2 class="mb-4" style="font-weight:800;">Pagos pendientes</h2>
+            <div class="table-responsive table-dark-custom">
+              <table class="table table-borderless mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Tipo</th>
+                    <th>Método</th>
+                    <th>Monto</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaPagos">
+                  <tr>
+                    <td colspan="7" class="text-center link-muted py-4">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB VISITAS -->
+          <div id="tabVisitas" class="panel-view">
+            <h2 class="mb-1" style="font-weight:800;">Control de visitas</h2>
+            <p class="link-muted mb-4" style="font-size:.82rem;">Tráfico en tiempo real · hoy vs ayer · hora pico</p>
+
+            <!-- KPIs hoy vs ayer -->
+            <div class="row g-3 mb-4">
+              <div class="col-6 col-md-3">
+                <div class="kpi-card">
+                  <div class="kpi-value kpi-value--sm" id="visHoy">—</div>
+                  <div class="kpi-label">Visitas hoy</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="kpi-card">
+                  <div class="kpi-value kpi-value--sm" id="visAyer">—</div>
+                  <div class="kpi-label">Visitas ayer</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="kpi-card kpi-green">
+                  <div class="kpi-value kpi-value--sm" id="visUsuariosHoy">—</div>
+                  <div class="kpi-label">Usuarios únicos hoy</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="kpi-card kpi-gold">
+                  <div class="kpi-value kpi-value--sm" id="visHoraPico">—</div>
+                  <div class="kpi-label">Hora pico</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filtros tabla de visitas -->
+            <div class="panel-card">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="eyebrow mb-0">Registro de visitas</div>
+              </div>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <input type="date" id="visDesde" class="form-control form-control-sm" style="max-width:150px;" title="Desde">
+                <input type="date" id="visHasta" class="form-control form-control-sm" style="max-width:150px;" title="Hasta">
+                <select id="visTipo" class="form-select form-select-sm" style="max-width:130px;">
+                  <option value="">Todos</option>
+                  <option value="cliente">Clientes</option>
+                  <option value="empleado">Empleados</option>
+                  <option value="admin">Admin</option>
+                </select>
+                <button class="btn btn-sm" style="background:var(--cyan);color:#000;font-weight:600;"
+                  onclick="filtrarVisitas()">Filtrar</button>
+                <button class="btn btn-sm btn-outline-light"
+                  onclick="limpiarFiltrosVisitas()">Hoy</button>
+                <button class="btn btn-sm btn-outline-light"
+                  onclick="setRangoVisitas(7)">7 días</button>
+                <button class="btn btn-sm btn-outline-light"
+                  onclick="setRangoVisitas(30)">30 días</button>
+              </div>
+              <div class="table-responsive table-dark-custom">
+                <table class="table table-borderless mb-0">
+                  <thead>
+                    <tr>
+                      <th>Fecha entrada</th>
+                      <th>Usuario</th>
+                      <th>Tipo</th>
+                      <th>Dispositivo</th>
+                      <th>IP</th>
+                      <th>Duración</th>
+                      <th>Última página</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaVisitas">
+                    <tr><td colspan="7" class="text-center link-muted py-4">Cargando...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB CLIENTES -->
+          <div id="tabClientes" class="panel-view">
+            <h2 class="mb-4" style="font-weight:800;">Reporte de clientes</h2>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <input type="text" id="busquedaClientes" class="form-control" style="max-width:260px;"
+                placeholder="Buscar por nombre, apellido o correo..."
+                onkeydown="if(event.key==='Enter') buscarClientes()">
+              <select id="filtroTierClientes" class="form-select" style="max-width:160px;">
+                <option value="">Todos los tiers</option>
+                <option value="Bronze">Bronze</option>
+                <option value="Silver">Silver</option>
+                <option value="Gold">Gold</option>
+                <option value="Platinum">Platinum</option>
+                <option value="Elite">Elite</option>
+              </select>
+              <button class="btn btn-sm" style="background:var(--cyan);color:#000;font-weight:600;"
+                onclick="buscarClientes()">Buscar</button>
+              <button class="btn btn-sm btn-outline-light" onclick="limpiarBusquedaClientes()">Ver reporte
+                completo</button>
+            </div>
+            <div class="table-responsive table-dark-custom">
+              <table class="table table-borderless mb-0">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Tier</th>
+                    <th>Saldo</th>
+                    <th>Apuestas</th>
+                    <th>Ganadas</th>
+                    <th>Premios</th>
+                    <th>Última act.</th>
+                    <th>Reclamos</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaClientes">
+                  <tr>
+                    <td colspan="9" class="text-center link-muted py-4">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB SEGMENTACIÓN -->
+          <div id="tabSegmentacion" class="panel-view">
+            <div class="d-flex justify-content-between align-items-start mb-1 flex-wrap gap-2">
+              <h2 style="font-weight:800;">Segmentación de clientes</h2>
+              <button class="btn btn-sm"
+                style="background:var(--purple-light);color:#000;border:none;font-weight:600;"
+                id="btnRecalcularSeg" onclick="recalcularSegmentacion()">
+                <i class="fa-solid fa-rotate me-1"></i>Recalcular todos
+              </button>
+            </div>
+            <p class="link-muted mb-4" style="font-size:.8rem;" id="segFechaCalculo"></p>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <select id="filtroFrecuenciaSeg" class="form-select" style="max-width:200px;">
+                <option value="">Toda frecuencia</option>
+                <option value="Frecuente">Frecuente</option>
+                <option value="Regular">Regular</option>
+                <option value="Ocasional">Ocasional</option>
+              </select>
+              <select id="filtroGastoSeg" class="form-select" style="max-width:200px;">
+                <option value="">Todo gasto</option>
+                <option value="Alto gasto">Alto gasto</option>
+                <option value="Gasto medio">Gasto medio</option>
+                <option value="Bajo gasto">Bajo gasto</option>
+              </select>
+              <button class="btn btn-sm" style="background:var(--cyan);color:#000;font-weight:600;"
+                onclick="filtrarSegmentacion()">Filtrar</button>
+              <button class="btn btn-sm btn-outline-light" onclick="limpiarFiltrosSegmentacion()">Ver todos</button>
+            </div>
+
+            <div class="table-responsive table-dark-custom">
+              <table class="table table-borderless mb-0">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Tier</th>
+                    <th>Visitas</th>
+                    <th class="text-end">Gasto acumulado</th>
+                    <th>Frecuencia</th>
+                    <th>Gasto</th>
+                    <th>Ajuste</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaSegmentacion">
+                  <tr>
+                    <td colspan="8" class="text-center link-muted py-4">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Panel historial de segmento de un cliente -->
+            <div class="panel-card mt-4" id="seccionHistorialSeg" style="display:none;">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                  <div class="eyebrow mb-0">Historial de segmento — <span id="segClienteNombre"></span></div>
+                  <small class="link-muted">Cada fila es un recálculo o ajuste manual</small>
+                </div>
+                <button class="btn btn-sm btn-outline-light" onclick="cerrarHistorialSeg()">
+                  <i class="fa-solid fa-xmark me-1"></i>Cerrar
+                </button>
+              </div>
+              <div class="table-responsive table-dark-custom">
+                <table class="table table-borderless mb-0">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Frecuencia</th>
+                      <th>Gasto</th>
+                      <th>Visitas</th>
+                      <th class="text-end">Gastado</th>
+                      <th>Tipo</th>
+                      <th>Ajustado por</th>
+                      <th>Motivo</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaHistorialSeg">
+                    <tr><td colspan="8" class="text-center link-muted py-4">Cargando...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB INTERACCIONES -->
+          <div id="tabInteracciones" class="panel-view">
+            <h2 class="mb-4" style="font-weight:800;">Interacciones de clientes</h2>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <select id="filtroTipoInt" class="form-select" style="max-width:180px;">
+                <option value="">Todo tipo</option>
+                <option value="apuesta">Apuesta</option>
+                <option value="pago">Pago</option>
+                <option value="reclamo">Reclamo</option>
+                <option value="comunicacion">Comunicación</option>
+              </select>
+              <select id="filtroTierInt" class="form-select" style="max-width:160px;">
+                <option value="">Todo tier</option>
+                <option value="Bronze">Bronze</option>
+                <option value="Silver">Silver</option>
+                <option value="Gold">Gold</option>
+                <option value="Platinum">Platinum</option>
+                <option value="Elite">Elite</option>
+              </select>
+              <input type="date" id="filtroDesdeInt" class="form-control" style="max-width:170px;">
+              <input type="date" id="filtroHastaInt" class="form-control" style="max-width:170px;">
+              <button class="btn btn-sm" style="background:var(--cyan);color:#000;font-weight:600;"
+                onclick="filtrarInteracciones()">Filtrar</button>
+              <button class="btn btn-sm btn-outline-light" onclick="limpiarFiltrosInteracciones()">Ver todos</button>
+            </div>
+            <div class="table-responsive table-dark-custom">
+              <table class="table table-borderless mb-0">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Tier</th>
+                    <th>Tipo</th>
+                    <th>Detalle</th>
+                    <th class="text-end">Monto</th>
+                    <th>Fecha</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaInteracciones">
+                  <tr>
+                    <td colspan="6" class="text-center link-muted py-4">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB PROMOCIONES -->
+          <div id="tabPromociones" class="panel-view">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h2 style="font-weight:800;">Gestión de promociones</h2>
+              <button class="btn btn-sm" id="btnNuevaPromo"
+                style="background:var(--cyan);color:#000;border:none;font-weight:600;display:none;"
+                onclick="mostrarFormPromocion()">+ Nueva promoción</button>
+            </div>
+            <div class="table-responsive table-dark-custom mb-4">
+              <table class="table table-borderless mb-0">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Tipo</th>
+                    <th>Tier</th>
+                    <th>Vigencia</th>
+                    <th>Estado</th>
+                    <th>Asignadas</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaPromociones">
+                  <tr>
+                    <td colspan="7" class="text-center link-muted py-4">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="formPromocion"
+              style="display:none;background:rgba(255,255,255,.03);border-radius:12px;padding:16px;margin-bottom:16px;">
+              <div class="row g-2">
+                <div class="col-6"><input class="form-control form-control-sm" id="promoNombre" placeholder="Nombre">
+                </div>
+                <div class="col-6">
+                  <select class="form-control form-control-sm" id="promoTipo">
+                    <option value="bono_porcentaje">Bono porcentaje</option>
+                    <option value="apuesta_gratis">Apuesta gratis</option>
+                    <option value="cashback">Cashback</option>
+                    <option value="tiradas_gratis">Tiradas gratis</option>
+                    <option value="deposito_duplicado">Depósito duplicado</option>
+                    <option value="torneo">Torneo</option>
+                  </select>
+                </div>
+                <div class="col-4"><input class="form-control form-control-sm" id="promoValor" type="number" step="0.01"
+                    placeholder="Valor"></div>
+                <div class="col-4"><input class="form-control form-control-sm" id="promoMinApuesta" type="number"
+                    step="0.01" placeholder="Min. apuesta"></div>
+                <div class="col-4"><input class="form-control form-control-sm" id="promoMaxBeneficio" type="number"
+                    step="0.01" placeholder="Max. beneficio"></div>
+                <div class="col-6"><input class="form-control form-control-sm" id="promoFechaInicio"
+                    type="datetime-local"></div>
+                <div class="col-6"><input class="form-control form-control-sm" id="promoFechaFin" type="datetime-local">
+                </div>
+                <div class="col-4"><input class="form-control form-control-sm" id="promoUsosMax" type="number"
+                    placeholder="Usos máximos" value="1"></div>
+                <div class="col-8">
+                  <select class="form-control form-control-sm" id="promoTier">
+                    <option value="Bronze">Bronze</option>
+                    <option value="Silver">Silver</option>
+                    <option value="Gold">Gold</option>
+                    <option value="Platinum">Platinum</option>
+                    <option value="Elite">Elite</option>
+                  </select>
+                </div>
+                <div class="col-12"><textarea class="form-control form-control-sm" id="promoDescripcion"
+                    placeholder="Descripción"></textarea></div>
+              </div>
+              <button class="btn btn-sm mt-3" style="background:var(--green);color:#000;border:none;font-weight:600;"
+                onclick="crearPromocion()">Guardar</button>
+            </div>
+            <div style="background:rgba(255,255,255,.03);border-radius:12px;padding:16px;">
+              <h6 class="mb-2">Asignar promoción a cliente</h6>
+              <div class="row g-2">
+                <div class="col-6"><input class="form-control form-control-sm" id="asignarCorreoCliente"
+                    placeholder="Correo del cliente"></div>
+                <div class="col-4"><select class="form-control form-control-sm" id="asignarIdPromocion"></select></div>
+                <div class="col-2"><button class="btn btn-sm w-100"
+                    style="background:var(--cyan);color:#000;border:none;font-weight:600;"
+                    onclick="asignarPromocion()">Asignar</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB JUEGOS -->
+          <div id="tabJuegos" class="panel-view">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h2 style="font-weight:800;">Catálogo de juegos</h2>
+              <button class="btn btn-sm" id="btnNuevoJuego"
+                style="background:var(--cyan);color:#000;border:none;font-weight:600;" onclick="mostrarFormJuego()">+
+                Nuevo juego</button>
+            </div>
+            <div id="formJuego"
+              style="display:none;background:rgba(255,255,255,.03);border-radius:12px;padding:16px;margin-bottom:16px;">
+              <div class="row g-2">
+                <div class="col-6"><input class="form-control form-control-sm" id="juegoNombre" placeholder="Nombre">
+                </div>
+                <div class="col-6">
+                  <select class="form-control form-control-sm" id="juegoCategoria">
+                    <option value="slots">Slots</option>
+                    <option value="ruleta">Ruleta</option>
+                    <option value="blackjack">Blackjack</option>
+                    <option value="poker">Poker</option>
+                    <option value="baccarat">Baccarat</option>
+                    <option value="craps">Craps</option>
+                    <option value="otro">Otro</option>
+                  </select>
+                </div>
+                <div class="col-4"><input class="form-control form-control-sm" id="juegoMinApuesta" type="number"
+                    step="0.01" placeholder="Min. apuesta" value="1"></div>
+                <div class="col-4"><input class="form-control form-control-sm" id="juegoMaxApuesta" type="number"
+                    step="0.01" placeholder="Max. apuesta" value="10000"></div>
+                <div class="col-4"><input class="form-control form-control-sm" id="juegoWinRate" type="number"
+                    step="0.01" placeholder="Win rate %" value="96.5"></div>
+                <div class="col-6">
+                  <select class="form-control form-control-sm" id="juegoVolatilidad">
+                    <option value="baja">Volatilidad baja</option>
+                    <option value="media" selected>Volatilidad media</option>
+                    <option value="alta">Volatilidad alta</option>
+                  </select>
+                </div>
+                <div class="col-12"><textarea class="form-control form-control-sm" id="juegoDescripcion"
+                    placeholder="Descripción"></textarea></div>
+              </div>
+              <button class="btn btn-sm mt-3" style="background:var(--green);color:#000;border:none;font-weight:600;"
+                onclick="crearJuego()">Guardar</button>
+            </div>
+            <div class="table-responsive table-dark-custom">
+              <table class="table table-borderless mb-0">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Min. apuesta</th>
+                    <th>Max. apuesta</th>
+                    <th>Win rate</th>
+                    <th>Volatilidad</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaJuegos">
+                  <tr>
+                    <td colspan="7" class="text-center link-muted py-4">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB EMPLEADOS -->
+          <div id="tabEmpleados" class="panel-view">
+            <h2 class="mb-4" style="font-weight:800;">Gestión de empleados</h2>
+            <div class="table-responsive table-dark-custom">
+              <table class="table table-borderless mb-0">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Cargo</th>
+                    <th>Departamento</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaEmpleados">
+                  <tr>
+                    <td colspan="6" class="text-center link-muted py-4">Cargando...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB COMUNICACIONES -->
+          <div id="tabComunicaciones" class="panel-view">
+            <h2 class="mb-4" style="font-weight:800;">Comunicaciones</h2>
+
+            <div class="panel-card mb-4">
+              <div class="eyebrow mb-3">Nueva comunicación</div>
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <label class="form-label">Correo del cliente</label>
+                  <input type="email" class="form-control" id="comuCorreoCliente" placeholder="Ej: cliente@correo.com">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Tipo</label>
+                  <select class="form-select" id="comuTipo">
+                    <option value="bienvenida">Bienvenida</option>
+                    <option value="recordatorio">Recordatorio</option>
+                    <option value="promocion">Promoción</option>
+                    <option value="notificacion" selected>Notificación</option>
+                    <option value="reactivacion">Reactivación</option>
+                    <option value="otro">Otro</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Canal</label>
+                  <select class="form-select" id="comuCanal">
+                    <option value="sistema" selected>Sistema</option>
+                    <option value="email">Email</option>
+                    <option value="sms">SMS</option>
+                    <option value="push">Push</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Promoción relacionada</label>
+                  <select class="form-select" id="comuPromocion">
+                    <option value="">Ninguna</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Asunto</label>
+                  <input type="text" class="form-control" id="comuAsunto" placeholder="Ej: Bono de bienvenida disponible">
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Mensaje</label>
+                  <textarea class="form-control" id="comuMensaje" rows="3" placeholder="Contenido del mensaje..."></textarea>
+                </div>
+                <div class="col-12">
+                  <button class="btn btn-sm" style="background:var(--green);color:#000;border:none;font-weight:600;"
+                    onclick="enviarComunicacion()">Enviar comunicación</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="eyebrow mb-0">Historial por cliente</div>
+                <div class="d-flex gap-2">
+                  <input type="email" class="form-control form-control-sm" id="comuBuscarCorreoCliente"
+                    placeholder="Correo del cliente" style="width:200px;">
+                  <button class="btn btn-sm" style="background:var(--cyan);color:#000;border:none;font-weight:600;"
+                    onclick="cargarHistorialComunicaciones()">Buscar</button>
+                </div>
+              </div>
+              <div id="listaComunicacionesCliente">
+                <p class="link-muted">Ingresa el correo de un cliente para ver su historial.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB TORNEOS -->
+          <div id="tabTorneos" class="panel-view">
+            <h2 class="mb-4" style="font-weight:800;">Torneos</h2>
+
+            <!-- Lista de torneos -->
+            <div class="panel-card mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="eyebrow mb-0">Torneos registrados</div>
+                <button class="btn btn-sm"
+                  style="background:var(--cyan);color:#000;border:none;font-weight:600;"
+                  onclick="loadTorneos()">
+                  <i class="fa-solid fa-rotate-right me-1"></i>Actualizar
+                </button>
+              </div>
+              <div class="table-responsive table-dark-custom">
+                <table class="table table-borderless mb-0">
+                  <thead>
+                    <tr>
+                      <th>Nombre</th>
+                      <th class="text-end">Pozo</th>
+                      <th>Vigencia</th>
+                      <th>Estado</th>
+                      <th class="text-center">Participantes</th>
+                      <th class="text-end">Total apostado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaTorneos">
+                    <tr><td colspan="7" class="text-center link-muted py-4">Cargando...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Standings del torneo seleccionado -->
+            <div class="panel-card" id="seccionStandings" style="display:none;">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                  <div class="eyebrow mb-0">Standings — <span id="torneoNombreStandings"></span></div>
+                  <small class="link-muted">Ranking en tiempo real · criterio: monto total apostado</small>
+                </div>
+                <div class="d-flex gap-2 flex-wrap align-items-center">
+                  <button class="btn btn-sm btn-outline-light" onclick="cerrarPanelStandings()">
+                    <i class="fa-solid fa-xmark me-1"></i>Cerrar
+                  </button>
+                  <button class="btn btn-sm" id="btnCerrarTorneo"
+                    style="background:var(--red);color:#fff;border:none;font-weight:600;display:none;"
+                    onclick="confirmarCierreTorneo()">
+                    <i class="fa-solid fa-flag-checkered me-1"></i>Cerrar torneo y repartir pozo
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-responsive table-dark-custom">
+                <table class="table table-borderless mb-0">
+                  <thead>
+                    <tr>
+                      <th class="text-center" style="width:60px;">#</th>
+                      <th>Cliente</th>
+                      <th>Tier</th>
+                      <th class="text-end">Apostado (S/)</th>
+                      <th class="text-center">Apuestas</th>
+                      <th>Última apuesta</th>
+                      <th class="text-end" style="color:var(--gold);">Premio estimado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaStandings">
+                    <tr><td colspan="7" class="text-center link-muted py-4">Selecciona un torneo.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Resultado del cierre (visible solo tras cerrar) -->
+              <div id="resultadoCierre" style="display:none;" class="mt-4"></div>
+            </div>
+          </div>
+
+          <!-- TAB EFECTIVIDAD DE PROMOCIONES -->
+          <div id="tabEfectividad" class="panel-view">
+            <h2 class="mb-1" style="font-weight:800;">Efectividad de promociones</h2>
+            <p class="link-muted mb-4" style="font-size:.82rem;">
+              Tasa de uso, conversión sugerencia → uso, costo estimado y apuestas generadas.
+            </p>
+
+            <!-- KPIs globales -->
+            <div class="row g-3 mb-4" id="kpisEfectividad">
+              <div class="col-6 col-md-3">
+                <div class="kpi-card">
+                  <div class="kpi-value kpi-value--sm" id="kpiAvgUso">—</div>
+                  <div class="kpi-label">Tasa de uso promedio</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="kpi-card kpi-green">
+                  <div class="kpi-value kpi-value--sm" id="kpiTotalSugeridas">—</div>
+                  <div class="kpi-label">Sugerencias enviadas</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="kpi-card kpi-gold">
+                  <div class="kpi-value kpi-value--sm" id="kpiTotalConvertidas">—</div>
+                  <div class="kpi-label">Conversiones</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="kpi-card">
+                  <div class="kpi-value kpi-value--sm" id="kpiAvgConversion">—</div>
+                  <div class="kpi-label">Tasa conv. promedio</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla de efectividad por promoción -->
+            <div class="panel-card mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="eyebrow mb-0">Por promoción</div>
+                <button class="btn btn-sm"
+                  style="background:var(--cyan);color:#000;border:none;font-weight:600;"
+                  onclick="loadEfectividad()">
+                  <i class="fa-solid fa-rotate-right me-1"></i>Actualizar
+                </button>
+              </div>
+              <div class="table-responsive table-dark-custom">
+                <table class="table table-borderless mb-0">
+                  <thead>
+                    <tr>
+                      <th>Nombre</th>
+                      <th>Tipo</th>
+                      <th>Tier</th>
+                      <th>Estado</th>
+                      <th class="text-center">Asignadas</th>
+                      <th class="text-center">Usos</th>
+                      <th class="text-center" style="color:var(--cyan);">Tasa uso</th>
+                      <th class="text-center">Sugeridas</th>
+                      <th class="text-center" style="color:var(--gold);">Tasa conv.</th>
+                      <th class="text-end">Costo est.</th>
+                      <th class="text-end">Apuestas gen.</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaEfectividad">
+                    <tr><td colspan="12" class="text-center link-muted py-4">Cargando...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel detalle: historial de sugerencias de una promo -->
+            <div class="panel-card" id="seccionLogSugerencias" style="display:none;">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                  <div class="eyebrow mb-0">Log de sugerencias — <span id="efPromoNombre"></span></div>
+                  <small class="link-muted">Cada fila es una vez que esta promo se le sugirió a un cliente</small>
+                </div>
+                <button class="btn btn-sm btn-outline-light" onclick="cerrarLogSugerencias()">
+                  <i class="fa-solid fa-xmark me-1"></i>Cerrar
+                </button>
+              </div>
+              <div class="table-responsive table-dark-custom">
+                <table class="table table-borderless mb-0">
+                  <thead>
+                    <tr>
+                      <th>Fecha sugerida</th>
+                      <th>Cliente</th>
+                      <th>Tier</th>
+                      <th class="text-center">Puntaje</th>
+                      <th>Motivo</th>
+                      <th class="text-center">¿Usó la promo?</th>
+                      <th>Fecha uso</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaLogSugerencias">
+                    <tr><td colspan="7" class="text-center link-muted py-4">Selecciona una promoción.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /main-content -->
+      </div><!-- /main-col -->
+    </div><!-- /app-shell -->
+  </div><!-- /vistaEmpleado -->
+
+  <!-- MODAL AJUSTE MANUAL DE SEGMENTO -->
+  <div class="modal fade" id="modalAjusteSegmento" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background:var(--bg-panel);border:1px solid var(--border-soft);">
+        <div class="modal-header" style="border-bottom:1px solid var(--border-soft);">
+          <h5 class="modal-title" id="ajusteSegClienteNombre">Ajustar segmento</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="ajusteSegIdCliente">
+          <label class="form-label">Segmento de frecuencia</label>
+          <select class="form-select mb-3" id="ajusteSegFrecuencia">
+            <option value="Frecuente">Frecuente</option>
+            <option value="Regular">Regular</option>
+            <option value="Ocasional">Ocasional</option>
+          </select>
+          <label class="form-label">Segmento de gasto</label>
+          <select class="form-select mb-3" id="ajusteSegGasto">
+            <option value="Alto gasto">Alto gasto</option>
+            <option value="Gasto medio">Gasto medio</option>
+            <option value="Bajo gasto">Bajo gasto</option>
+          </select>
+          <label class="form-label">Motivo del ajuste <span class="link-muted">(opcional)</span></label>
+          <textarea class="form-control" id="ajusteSegMotivo" rows="2"
+            placeholder="Ej: Cliente VIP por acuerdo comercial..."></textarea>
+        </div>
+        <div class="modal-footer" style="border-top:1px solid var(--border-soft);">
+          <button class="btn btn-sm w-100"
+            style="background:var(--green);color:#000;border:none;font-weight:600;"
+            onclick="guardarAjusteSegmento()">Guardar ajuste</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR CLIENTE -->
+  <div class="modal fade" id="modalEditarCliente" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background:var(--bg-panel);border:1px solid var(--border-soft);">
+        <div class="modal-header" style="border-bottom:1px solid var(--border-soft);">
+          <h5 class="modal-title" id="editarClienteNombre">Editar cliente</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editarClienteId">
+          <label class="form-label">Tier</label>
+          <select class="form-select mb-3" id="editarClienteTier">
+            <option value="Bronze">Bronze</option>
+            <option value="Silver">Silver</option>
+            <option value="Gold">Gold</option>
+            <option value="Platinum">Platinum</option>
+            <option value="Elite">Elite</option>
+          </select>
+          <label class="form-label">Teléfono</label>
+          <input type="tel" class="form-control mb-3" id="editarClienteTelefono" placeholder="Ej: +34 600 000 000">
+          <label class="form-label">Notas internas</label>
+          <textarea class="form-control" id="editarClienteNotas" rows="3"
+            placeholder="Notas visibles solo para empleados..."></textarea>
+        </div>
+        <div class="modal-footer" style="border-top:1px solid var(--border-soft);">
+          <button class="btn btn-sm w-100" style="background:var(--green);color:#000;border:none;font-weight:600;"
+            onclick="guardarEdicionCliente()">Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR ROL Y PERMISOS EMPLEADO -->
+  <div class="modal fade" id="modalEditarRol" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background:var(--bg-panel);border:1px solid var(--border-soft);">
+        <div class="modal-header" style="border-bottom:1px solid var(--border-soft);">
+          <h5 class="modal-title" id="editarRolNombre">Editar rol y permisos</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editarRolId">
+
+          <label class="form-label">Cargo</label>
+          <input type="text" class="form-control mb-3" id="editarRolCargo" placeholder="Ej: Supervisor de sala">
+
+          <label class="form-label">Departamento</label>
+          <input type="text" class="form-control mb-3" id="editarRolDepartamento" placeholder="Ej: Operaciones">
+
+          <label class="form-label">Tipo de usuario</label>
+          <select class="form-select mb-3" id="editarRolTipoUsuario">
+            <option value="empleado">Empleado</option>
+            <option value="admin">Administrador</option>
+          </select>
+
+          <label class="form-label">Permisos</label>
+          <div class="mb-2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="permClientes">
+              <label class="form-check-label" for="permClientes">Clientes</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="permPagos">
+              <label class="form-check-label" for="permPagos">Pagos</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="permReclamos">
+              <label class="form-check-label" for="permReclamos">Reclamos</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="permPromociones">
+              <label class="form-check-label" for="permPromociones">Promociones</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="permJuegos">
+              <label class="form-check-label" for="permJuegos">Juegos</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="permEmpleados">
+              <label class="form-check-label" for="permEmpleados">Empleados</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="permReportes">
+              <label class="form-check-label" for="permReportes">Reportes</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="permComunicaciones">
+              <label class="form-check-label" for="permComunicaciones">Comunicaciones</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="border-top:1px solid var(--border-soft);">
+          <button class="btn btn-sm w-100" style="background:var(--green);color:#000;border:none;font-weight:600;"
+            onclick="guardarRolEmpleado()">Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR PROMOCIÓN -->
+  <div class="modal fade" id="modalEditarPromocion" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background:var(--bg-panel);border:1px solid var(--border-soft);">
+        <div class="modal-header" style="border-bottom:1px solid var(--border-soft);">
+          <h5 class="modal-title">Editar promoción</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editarPromoId">
+          <div class="row g-2">
+            <div class="col-12"><input class="form-control form-control-sm mb-2" id="editarPromoNombre" placeholder="Nombre"></div>
+            <div class="col-6">
+              <select class="form-control form-control-sm" id="editarPromoTipo">
+                <option value="bono_porcentaje">Bono porcentaje</option>
+                <option value="apuesta_gratis">Apuesta gratis</option>
+                <option value="cashback">Cashback</option>
+                <option value="tiradas_gratis">Tiradas gratis</option>
+                <option value="deposito_duplicado">Depósito duplicado</option>
+                <option value="torneo">Torneo</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <select class="form-control form-control-sm" id="editarPromoEstado">
+                <option value="activa">Activa</option>
+                <option value="pausada">Pausada</option>
+                <option value="expirada">Expirada</option>
+                <option value="agotada">Agotada</option>
+              </select>
+            </div>
+            <div class="col-4"><input class="form-control form-control-sm" id="editarPromoValor" type="number" step="0.01" placeholder="Valor"></div>
+            <div class="col-4"><input class="form-control form-control-sm" id="editarPromoMinApuesta" type="number" step="0.01" placeholder="Min. apuesta"></div>
+            <div class="col-4"><input class="form-control form-control-sm" id="editarPromoMaxBeneficio" type="number" step="0.01" placeholder="Max. beneficio"></div>
+            <div class="col-6"><input class="form-control form-control-sm" id="editarPromoFechaInicio" type="datetime-local"></div>
+            <div class="col-6"><input class="form-control form-control-sm" id="editarPromoFechaFin" type="datetime-local"></div>
+            <div class="col-4"><input class="form-control form-control-sm" id="editarPromoUsosMax" type="number" placeholder="Usos máximos"></div>
+            <div class="col-8">
+              <select class="form-control form-control-sm" id="editarPromoTier">
+                <option value="Bronze">Bronze</option>
+                <option value="Silver">Silver</option>
+                <option value="Gold">Gold</option>
+                <option value="Platinum">Platinum</option>
+                <option value="Elite">Elite</option>
+              </select>
+            </div>
+            <div class="col-12"><textarea class="form-control form-control-sm" id="editarPromoDescripcion" placeholder="Descripción"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer" style="border-top:1px solid var(--border-soft);">
+          <button class="btn btn-sm w-100" style="background:var(--green);color:#000;border:none;font-weight:600;"
+            onclick="guardarEdicionPromocion()">Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/empleado.js"></script>
+</body>
+
+</html>
